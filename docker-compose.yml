@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: groupbuy-db
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-groupbuy}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-groupbuy_password}
+      POSTGRES_DB: ${POSTGRES_DB:-groupbuy_db}
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./server/db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-groupbuy} -d ${POSTGRES_DB:-groupbuy_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  server:
+    build: ./server
+    container_name: groupbuy-server
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: 4000
+      DATABASE_URL: postgres://${POSTGRES_USER:-groupbuy}:${POSTGRES_PASSWORD:-groupbuy_password}@db:5432/${POSTGRES_DB:-groupbuy_db}
+      JWT_SECRET: ${JWT_SECRET:-change_this_secret_in_jcloud}
+    ports:
+      - "4000:4000"
+
+  client:
+    build: ./client
+    container_name: groupbuy-client
+    restart: always
+    depends_on:
+      - server
+    ports:
+      - "80:80"
+
+volumes:
+  pgdata:
