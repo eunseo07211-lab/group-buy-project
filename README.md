@@ -113,6 +113,10 @@ group-buy-project/
 
 ## 🚀 실행 방법 (Docker Compose)
 
+- **사전 실행 조건:** Docker & Docker Compose v2 이상 (로컬 테스트 실행 시 Node.js v18+, npm 필요)
+- **사용 포트:** 클라이언트 `80`, 백엔드 API `4000`, 로컬 DB `5433`
+- **환경변수:** 필요 시 `.env.example`을 참고하여 `.env` 파일 구성
+
 Docker와 Docker Compose가 설치된 환경이라면 아래 명령어로 전체 서비스를 한 번에 실행할 수 있습니다.
 
 ```bash
