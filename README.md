@@ -1,7 +1,7 @@
 # 같이사요 — 소규모 공동구매 웹서비스
 
 이웃·캠퍼스 구성원들이 소규모로 생필품이나 농수산물을 함께 구매하고 나눌 수 있도록 돕는 **소규모 공동구매 플랫폼**입니다.  
-따뜻한 코랄 오렌지 테마의 직관적인 UI와 PostgreSQL 트랜잭션 기반의 안전한 수량 관리 로직을 중심으로 설계·구현했습니다.
+공동 구매의 취지에 맞게 따뜻한 코랄 오렌지 테마의 직관적인 UI와 PostgreSQL 트랜잭션 기반의 안전한 수량 관리 로직을 중심으로 설계·구현했습니다.
 
 - **배포 URL (JCloud):** [http://s.jedutools.io:21106](http://s.jedutools.io:21106)
 - **GitHub 저장소:** [https://github.com/eunseo07211-lab/group-buy-project](https://github.com/eunseo07211-lab/group-buy-project)
@@ -146,5 +146,8 @@ docker exec groupbuy-server node db/seed.js
 ### 3. 내 활동 (참여 / 개설 공구 분리 관리)
 ![내 활동 화면](./docs/images/my-activity.png)
 
-### 4. 새 공동구매 개설
+### 4. 진행자 관리 패널 (수정·마감·취소·삭제)
+![진행자 관리 패널 화면](./docs/images/host.png)
+
+### 5. 새 공동구매 개설
 ![새 공동구매 열기 화면](./docs/images/create.png)
