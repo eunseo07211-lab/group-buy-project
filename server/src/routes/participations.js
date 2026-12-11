@@ -37,8 +37,23 @@ router.patch('/:id', requireAuth, async (req, res, next) => {
   try {
     await client.query('BEGIN');
 
+    // 잠금 순서: group_buys -> participations (모집 취소 API와 같은 순서로 맞춰 교착을 막는다)
+    const ownerRow = await client.query(
+      'SELECT group_buy_id FROM participations WHERE id = $1',
+      [participationId]
+    );
+    if (ownerRow.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ message: '참여 내역을 찾을 수 없습니다.' });
+    }
+    const gbResult = await client.query(
+      'SELECT * FROM group_buys WHERE id = $1 FOR UPDATE',
+      [ownerRow.rows[0].group_buy_id]
+    );
+    const gb = gbResult.rows[0];
+
     const pResult = await client.query(
-      'SELECT * FROM participations WHERE id = \$1 FOR UPDATE',
+      'SELECT * FROM participations WHERE id = $1 FOR UPDATE',
       [participationId]
     );
     const participation = pResult.rows[0];
@@ -55,12 +70,6 @@ router.patch('/:id', requireAuth, async (req, res, next) => {
       await client.query('ROLLBACK');
       return res.status(409).json({ message: '취소된 참여 내역은 수량을 변경할 수 없습니다.' });
     }
-
-    const gbResult = await client.query(
-      'SELECT * FROM group_buys WHERE id = \$1 FOR UPDATE',
-      [participation.group_buy_id]
-    );
-    const gb = gbResult.rows[0];
 
     if (gb.status !== 'OPEN') {
       await client.query('ROLLBACK');
@@ -120,8 +129,23 @@ router.patch('/:id/cancel', requireAuth, async (req, res, next) => {
   try {
     await client.query('BEGIN');
 
+    // 잠금 순서: group_buys -> participations (모집 취소 API와 같은 순서로 맞춰 교착을 막는다)
+    const ownerRow = await client.query(
+      'SELECT group_buy_id FROM participations WHERE id = $1',
+      [participationId]
+    );
+    if (ownerRow.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ message: '참여 내역을 찾을 수 없습니다.' });
+    }
+    const gbResult = await client.query(
+      'SELECT * FROM group_buys WHERE id = $1 FOR UPDATE',
+      [ownerRow.rows[0].group_buy_id]
+    );
+    const gb = gbResult.rows[0];
+
     const pResult = await client.query(
-      'SELECT * FROM participations WHERE id = \$1 FOR UPDATE',
+      'SELECT * FROM participations WHERE id = $1 FOR UPDATE',
       [participationId]
     );
     const participation = pResult.rows[0];
@@ -138,12 +162,6 @@ router.patch('/:id/cancel', requireAuth, async (req, res, next) => {
       await client.query('ROLLBACK');
       return res.status(409).json({ message: '이미 취소된 참여 내역입니다.' });
     }
-
-    const gbResult = await client.query(
-      'SELECT * FROM group_buys WHERE id = \$1 FOR UPDATE',
-      [participation.group_buy_id]
-    );
-    const gb = gbResult.rows[0];
 
     // 핵심 규칙: 마감(CLOSED) 이후에는 취소 불가
     if (gb.status !== 'OPEN') {

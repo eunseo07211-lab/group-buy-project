@@ -4,6 +4,14 @@ const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
 
+// :id 경로 파라미터는 양의 정수만 허용한다 (잘못된 값이 DB까지 내려가 500이 되는 것을 막음)
+router.param('id', (req, res, next, value) => {
+  if (!/^\d+$/.test(value)) {
+    return res.status(400).json({ message: '올바른 모집글 ID가 아닙니다.' });
+  }
+  next();
+});
+
 // 1. 공동구매 목록 조회 (상태 필터 가능: ?status=OPEN)
 router.get('/', async (req, res, next) => {
   try {
